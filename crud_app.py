@@ -9,9 +9,23 @@ def load_data():
         return []
     with open(DATA_FILE, "r", encoding="utf-8") as f:
         try:
-            return json.load(f)
+            data = json.load(f)
         except json.JSONDecodeError:
             return []
+
+    if not isinstance(data, list):
+        return []
+
+    normalized = []
+    for item in data:
+        if not isinstance(item, dict) or "id" not in item:
+            continue
+        try:
+            item["id"] = int(item["id"])
+        except (TypeError, ValueError):
+            continue
+        normalized.append(item)
+    return normalized
 
 
 def save_data(data):
